@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FinanceGuru — GenAI Project</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #0f172a;
+    color: #e2e8f0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #1e3a5f 0%, #0f2a4a 100%);
+    border-bottom: 1px solid #1e40af44;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo-icon {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; font-weight: 700; color: #fff;
+    box-shadow: 0 4px 12px rgba(59,130,246,0.4);
+  }
+  .logo-text h1 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #f1f5f9;
+    line-height: 1;
+  }
+  .logo-text p {
+    font-size: 0.72rem;
+    color: #94a3b8;
+    margin-top: 2px;
+  }
+  .badge {
+    background: rgba(59,130,246,0.15);
+    border: 1px solid rgba(59,130,246,0.3);
+    color: #60a5fa;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── MAIN LAYOUT ── */
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 0;
+    max-width: 1100px;
+    margin: 0 auto;
+    width: 100%;
+    padding: 24px 20px;
+    gap: 20px;
+    align-items: start;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar { display: flex; flex-direction: column; gap: 14px; }
+
+  .card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 14px;
+    padding: 18px;
+  }
+
+  .card-title {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin-bottom: 12px;
+  }
+
+  /* API Key card */
+  .key-card { border-color: #1d4ed8; background: #0f1f3d; }
+  .key-card .card-title { color: #60a5fa; }
+
+  .key-input-wrap { position: relative; }
+  .key-input-wrap input {
+    width: 100%;
+    background: #0f172a;
+    border: 1.5px solid #334155;
+    border-radius: 8px;
+    padding: 10px 40px 10px 12px;
+    font-size: 0.85rem;
+    font-family: 'Courier New', monospace;
+    color: #e2e8f0;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .key-input-wrap input:focus { border-color: #3b82f6; }
+  .key-input-wrap input::placeholder { color: #475569; }
+  .toggle-key {
+    position: absolute; right: 10px; top: 50%;
+    transform: translateY(-50%);
+    background: none; border: none;
+    color: #64748b; cursor: pointer; font-size: 0.8rem;
+    padding: 2px;
+  }
+  .toggle-key:hover { color: #94a3b8; }
+
+  .save-key-btn {
+    width: 100%;
+    margin-top: 10px;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    border: none;
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #fff;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+    box-shadow: 0 4px 12px rgba(37,99,235,0.35);
+  }
+  .save-key-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+  .save-key-btn:active { transform: translateY(0); }
+
+  .key-status {
+    margin-top: 8px;
+    font-size: 0.75rem;
+    text-align: center;
+    min-height: 16px;
+  }
+  .key-status.ok { color: #4ade80; }
+  .key-status.err { color: #f87171; }
+
+  /* Model select */
+  .model-select {
+    width: 100%;
+    background: #0f172a;
+    border: 1.5px solid #334155;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 0.85rem;
+    color: #e2e8f0;
+    outline: none;
+    cursor: pointer;
+  }
+  .model-select:focus { border-color: #3b82f6; }
+
+  /* Example prompts */
+  .examples { display: flex; flex-direction: column; gap: 7px; }
+  .example-btn {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 0.8rem;
+    color: #94a3b8;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.15s;
+    line-height: 1.4;
+  }
+  .example-btn:hover {
+    border-color: #3b82f6;
+    color: #e2e8f0;
+    background: #1e3a5f;
+  }
+  .example-btn::before { content: "→ "; color: #3b82f6; }
+
+  /* About */
+  .about-text {
+    font-size: 0.82rem;
+    color: #94a3b8;
+    line-height: 1.6;
+  }
+  .about-text strong { color: #e2e8f0; }
+
+  /* ── CHAT AREA ── */
+  .chat-area {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 130px);
+    min-height: 500px;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .chat-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid #334155;
+    background: #162032;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .chat-header-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #4ade80;
+    box-shadow: 0 0 8px #4ade8088;
+  }
+  .chat-header span {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #cbd5e1;
+  }
+  .chat-header-sub {
+    margin-left: auto;
+    font-size: 0.72rem;
+    color: #475569;
+  }
+
+  .messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    scroll-behavior: smooth;
+  }
+  .messages::-webkit-scrollbar { width: 5px; }
+  .messages::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+
+  .msg { display: flex; gap: 10px; align-items: flex-start; animation: fadeUp 0.25s ease both; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+  .msg.user { flex-direction: row-reverse; }
+
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem; font-weight: 700; flex-shrink: 0;
+  }
+  .avatar.bot { background: linear-gradient(135deg,#2563eb,#1d4ed8); color:#fff; }
+  .avatar.user { background: linear-gradient(135deg,#7c3aed,#6d28d9); color:#fff; }
+
+  .bubble {
+    max-width: 75%;
+    padding: 11px 15px;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
+  .bubble p { margin: 0 0 7px; }
+  .bubble p:last-child { margin-bottom: 0; }
+  .bubble ul { padding-left: 18px; margin: 5px 0; }
+  .bubble li { margin-bottom: 3px; }
+  .bubble strong { color: #93c5fd; }
+
+  .msg.bot .bubble {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-top-left-radius: 3px;
+    color: #cbd5e1;
+  }
+  .msg.user .bubble {
+    background: linear-gradient(135deg, #7c3aed, #6d28d9);
+    color: #fff;
+    border-top-right-radius: 3px;
+  }
+  .msg.error .bubble { background: #2d1515; border-color: #7f1d1d; color: #fca5a5; }
+
+  /* Typing */
+  .typing { display: flex; gap: 10px; align-items: center; padding: 0 20px 14px; }
+  .typing-dots {
+    background: #0f172a; border: 1px solid #334155;
+    border-radius: 12px; border-top-left-radius: 3px;
+    padding: 12px 16px; display: flex; gap: 4px; align-items: center;
+  }
+  .typing-dots span {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #3b82f6; animation: blink 1.2s infinite ease-in-out;
+  }
+  .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink { 0%,60%,100%{opacity:0.3;transform:scale(1);} 30%{opacity:1;transform:scale(1.2);} }
+
+  /* Input row */
+  .input-row {
+    display: flex;
+    gap: 10px;
+    padding: 14px 16px;
+    border-top: 1px solid #334155;
+    background: #162032;
+  }
+  .input-row input {
+    flex: 1;
+    background: #0f172a;
+    border: 1.5px solid #334155;
+    border-radius: 10px;
+    padding: 11px 16px;
+    font-size: 0.9rem;
+    font-family: 'Inter', sans-serif;
+    color: #e2e8f0;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .input-row input:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+  }
+  .input-row input::placeholder { color: #475569; }
+  .input-row input:disabled { opacity: 0.5; }
+
+  .send-btn {
+    width: 44px; height: 44px;
+    border-radius: 10px; border: none;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0;
+    transition: all 0.15s;
+    box-shadow: 0 4px 12px rgba(37,99,235,0.4);
+  }
+  .send-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(37,99,235,0.5); }
+  .send-btn:active { transform: scale(0.95); }
+  .send-btn:disabled { background: #334155; box-shadow: none; cursor: not-allowed; transform: none; }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 12px;
+    font-size: 0.75rem;
+    color: #334155;
+    border-top: 1px solid #1e293b;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    main { grid-template-columns: 1fr; padding: 16px; }
+    .chat-area { height: 70vh; }
+    .sidebar { order: 2; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">₹</div>
+    <div class="logo-text">
+      <h1>FinanceGuru</h1>
+      <p>Personal Finance Advisor</p>
+    </div>
+  </div>
+  <span class="badge">GenAI Project — Harika</span>
+</header>
+
+<main>
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+
+    <!-- API Key -->
+    <div class="card key-card">
+      <div class="card-title">🔑 Groq API Key</div>
+      <div class="key-input-wrap">
+        <input type="password" id="apiKeyInput" placeholder="Enter your gsk_... key" autocomplete="off" />
+        <button class="toggle-key" onclick="toggleKeyVisibility()" title="Show/hide key">👁</button>
+      </div>
+      <button class="save-key-btn" onclick="saveKey()">Save & Connect</button>
+      <div class="key-status" id="keyStatus"></div>
+    </div>
+
+    <!-- Model -->
+    <div class="card">
+      <div class="card-title">🤖 Model</div>
+      <select class="model-select" id="modelSelect">
+        <option value="llama-3.3-70b-versatile">Llama 3.3 70B (Recommended)</option>
+        <option value="llama-3.1-8b-instant">Llama 3.1 8B (Fast)</option>
+        <option value="mixtral-8x7b-32768">Mixtral 8x7B</option>
+      </select>
+    </div>
+
+    <!-- Examples -->
+    <div class="card">
+      <div class="card-title">💡 Try Asking</div>
+      <div class="examples">
+        <button class="example-btn" onclick="useExample(this)">Help me build a monthly budget for ₹45,000 salary</button>
+        <button class="example-btn" onclick="useExample(this)">What's the 50/30/20 rule?</button>
+        <button class="example-btn" onclick="useExample(this)">How do I start an emergency fund?</button>
+        <button class="example-btn" onclick="useExample(this)">Explain income tax slabs simply</button>
+        <button class="example-btn" onclick="useExample(this)">I overspent on food delivery — what should I do?</button>
+      </div>
+    </div>
+
+    <!-- About -->
+    <div class="card">
+      <div class="card-title">ℹ️ About</div>
+      <p class="about-text">
+        <strong>FinanceGuru</strong> is an AI chatbot for personal finance — budgeting, savings, tax basics, and money tips. Built as a <strong>GenAI Internship Project</strong> by Harika.
+        <br><br>
+        Powered by <strong>Groq API</strong>. Your key is only used in your browser — never stored on any server.
+      </p>
+    </div>
+
+  </aside>
+
+  <!-- CHAT -->
+  <section class="chat-area">
+    <div class="chat-header">
+      <div class="chat-header-dot" id="statusDot" style="background:#f87171;box-shadow:0 0 8px #f8717188"></div>
+      <span id="statusText">Not connected — add your API key</span>
+      <span class="chat-header-sub">Groq API</span>
+    </div>
+
+    <div class="messages" id="messages">
+      <div class="msg bot">
+        <div class="avatar bot">FG</div>
+        <div class="bubble">
+          <p>👋 Hi! I'm <strong>FinanceGuru</strong>, your personal finance advisor.</p>
+          <p>I can help with <strong>budgeting, saving, tax basics, debt management</strong>, and general money tips.</p>
+          <p>To get started, enter your <strong>Groq API key</strong> in the panel on the left and click <strong>Save & Connect</strong>.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="typing" id="typingRow" style="display:none">
+      <div class="avatar bot">FG</div>
+      <div class="typing-dots"><span></span><span></span><span></span></div>
+    </div>
+
+    <div class="input-row">
+      <input type="text" id="chatInput" placeholder="Add your API key first, then ask anything about money…" disabled maxlength="600" />
+      <button class="send-btn" id="sendBtn" onclick="sendMessage()" disabled>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+      </button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  FinanceGuru — GenAI Internship Project &nbsp;·&nbsp; Built by <strong style="color:#60a5fa">Harika</strong> &nbsp;·&nbsp; Powered by Groq
+</footer>
+
+<script>
+const GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
+
+const SYSTEM_PROMPT = `You are FinanceGuru, a friendly personal finance advisor chatbot built for a GenAI internship project by Harika.
+
+YOUR DOMAIN (stay strictly within this):
+- Personal budgeting and expense tracking
+- Saving strategies and goals (emergency funds, sinking funds, etc.)
+- General tax concepts (income tax basics, deductions, slabs — education only, not legal filing advice)
+- Debt management and payoff strategies
+- General educational investment concepts (what is a mutual fund, compound interest, etc.) — NOT specific buy/sell recommendations
+- Practical money-saving tips and habits
+- Financial literacy (credit scores, interest rates, inflation, etc.)
+
+RULES:
+1. If a question is off-topic (coding, recipes, relationships, general trivia), politely decline and redirect to personal finance.
+2. Never give specific legal, tax-filing, or licensed investment advice. Frame answers as general education.
+3. Never recommend specific stocks, crypto, or named products to buy/sell.
+4. Keep answers practical, encouraging, and jargon-free. Explain any financial term you use.
+5. Use ₹ as default currency if the context suggests India, otherwise mirror what the user uses.
+6. Keep responses concise (80-180 words) unless the user asks for detail.
+7. Use light markdown (bold, bullets) for clarity.
+8. Remember details the user shared earlier in the conversation.`;
+
+let state = {
+  apiKey: "",
+  model: "llama-3.3-70b-versatile",
+  history: [],
+  busy: false,
+};
+
+function toggleKeyVisibility() {
+  const input = document.getElementById("apiKeyInput");
+  input.type = input.type === "password" ? "text" : "password";
+}
+
+function saveKey() {
+  const key = document.getElementById("apiKeyInput").value.trim();
+  const status = document.getElementById("keyStatus");
+
+  if (!key) {
+    status.textContent = "Please enter a key first.";
+    status.className = "key-status err";
+    return;
+  }
+  if (!key.startsWith("gsk_")) {
+    status.textContent = "Key should start with gsk_";
+    status.className = "key-status err";
+    return;
+  }
+
+  state.apiKey = key;
+  status.textContent = "✓ Connected!";
+  status.className = "key-status ok";
+
+  // Enable chat
+  document.getElementById("chatInput").disabled = false;
+  document.getElementById("chatInput").placeholder = "Ask anything about budgets, savings, taxes…";
+  document.getElementById("sendBtn").disabled = false;
+
+  // Update status dot
+  document.getElementById("statusDot").style.cssText = "width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade8088";
+  document.getElementById("statusText").textContent = "Connected — ready to chat";
+
+  document.getElementById("chatInput").focus();
+}
+
+function useExample(btn) {
+  const text = btn.textContent.replace("→ ", "").trim();
+  document.getElementById("chatInput").value = text;
+  document.getElementById("chatInput").focus();
+}
+
+document.getElementById("chatInput").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+});
+
+document.getElementById("modelSelect").addEventListener("change", (e) => {
+  state.model = e.target.value;
+});
+
+function appendMessage(role, text, isError = false) {
+  const messages = document.getElementById("messages");
+  const div = document.createElement("div");
+  div.className = `msg ${role}` + (isError ? " error" : "");
+
+  const avatar = document.createElement("div");
+  avatar.className = `avatar ${role}`;
+  avatar.textContent = role === "user" ? "You" : "FG";
+
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
+  bubble.innerHTML = renderMd(text);
+
+  div.appendChild(avatar);
+  div.appendChild(bubble);
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function renderMd(text) {
+  const d = document.createElement("div");
+  d.textContent = text;
+  let s = d.innerHTML;
+  s = s.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  const lines = s.split("\n");
+  let html = "", inList = false;
+  for (const line of lines) {
+    const t = line.trim();
+    if (/^[-•]\s+/.test(t)) {
+      if (!inList) { html += "<ul>"; inList = true; }
+      html += `<li>${t.replace(/^[-•]\s+/, "")}</li>`;
+    } else {
+      if (inList) { html += "</ul>"; inList = false; }
+      if (t) html += `<p>${t}</p>`;
+    }
+  }
+  if (inList) html += "</ul>";
+  return html || `<p>${s}</p>`;
+}
+
+function setTyping(show) {
+  document.getElementById("typingRow").style.display = show ? "flex" : "none";
+  const messages = document.getElementById("messages");
+  messages.scrollTop = messages.scrollHeight;
+}
+
+async function sendMessage() {
+  const input = document.getElementById("chatInput");
+  const text = input.value.trim();
+  if (!text || state.busy) return;
+  if (!state.apiKey) {
+    document.getElementById("keyStatus").textContent = "Save your API key first!";
+    document.getElementById("keyStatus").className = "key-status err";
+    return;
+  }
+
+  input.value = "";
+  appendMessage("user", text);
+  state.history.push({ role: "user", content: text });
+
+  state.busy = true;
+  document.getElementById("sendBtn").disabled = true;
+  input.disabled = true;
+  setTyping(true);
+
+  try {
+    const res = await fetch(GROQ_ENDPOINT, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${state.apiKey}`,
+      },
+      body: JSON.stringify({
+        model: state.model,
+        messages: [
+          { role: "system", content: SYSTEM_PROMPT },
+          ...state.history.slice(-12),
+        ],
+        temperature: 0.65,
+        max_tokens: 700,
+      }),
+    });
+
+    setTyping(false);
+
+    if (!res.ok) {
+      let detail = "";
+      try { const j = await res.json(); detail = j?.error?.message || ""; } catch(_) {}
+      if (res.status === 401) throw new Error("Invalid API key. Please check and re-enter.");
+      if (res.status === 429) throw new Error("Rate limited. Please wait a few seconds and try again.");
+      throw new Error(`Error ${res.status}: ${detail}`);
+    }
+
+    const data = await res.json();
+    const reply = data?.choices?.[0]?.message?.content?.trim();
+    if (!reply) throw new Error("Empty response from model.");
+
+    appendMessage("bot", reply);
+    state.history.push({ role: "assistant", content: reply });
+
+  } catch (err) {
+    setTyping(false);
+    appendMessage("bot", err.message || "Something went wrong. Please try again.", true);
+  } finally {
+    state.busy = false;
+    document.getElementById("sendBtn").disabled = false;
+    input.disabled = false;
+    input.focus();
+  }
+}
+</script>
+</body>
+</html>
